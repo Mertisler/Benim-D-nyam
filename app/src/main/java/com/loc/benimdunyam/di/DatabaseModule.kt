@@ -63,6 +63,11 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun providePersonCharacterDao(database: AppDatabase): com.loc.benimdunyam.data.local.dao.PersonCharacterDao =
+        database.personCharacterDao()
+
+    @Provides
+    @Singleton
     fun provideJournalPersonMentionDao(database: AppDatabase): JournalPersonMentionDao {
         return database.journalPersonMentionDao()
     }

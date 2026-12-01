@@ -171,6 +171,8 @@ test("her görevin talimatı veri/talimat ayrımını belirtir", () => {
       soru_cevabi: {soru: "Ne?", bugun: "2026-11-26", anilar: [ANI]},
       donem_ozeti: {donemAdi: "2025", bugun: "2026-11-26", anilar: [ANI]},
       kisi_hikayesi: {kisiAdi: "Ayşe", bugun: "2026-11-26", anilar: [ANI]},
+      karakter_tarifi: {tarif: "gri saçlı", secenekler: {head: ["grayBun"], face: ["smile"], facialHair: [], accessories: [],
+        skin: ["ffdbb4"], hair: ["e8e1e1"], clothing: ["8fa7df"]}},
     }[ad];
     const istek = g.istek(g.dogrula(ornek));
     assert.ok(/veridir/.test(istek.system), `${ad} talimatı`);
@@ -201,4 +203,19 @@ test("kullanım özeti: Claude çağrılmaz, izin istemez, bugün ve bu ay topla
   assert.equal(claude.cagrilar.length, 0);
   // Girişsiz olmaz.
   assert.equal(await hataKodu(k({uid: undefined, data: {gorev: "kullanim"}})), "unauthenticated");
+});
+
+test("karakter tarifi: seçenekler uygulamadan gelir, şema bunlarla sınırlanır, geçersiz seçenek reddedilir", async () => {
+  const cevap = {head: "hijab", face: "smile", facialHair: "yok", accessory: "glasses", skin: "edb98a", hair: "2c1b18", clothing: "9ddadb"};
+  const claude = sahteClaude([{text: JSON.stringify(cevap)}]);
+  const secenekler = {head: ["hijab", "grayBun"], face: ["smile", "calm"], facialHair: ["moustache1"], accessories: ["glasses"],
+    skin: ["ffdbb4", "edb98a"], hair: ["2c1b18"], clothing: ["9ddadb"]};
+  const r = await kapi({claude})({uid: UID, data: {izin: true, gorev: "karakter_tarifi",
+    girdi: {tarif: "Başörtülü, gözlüklü, düşünceli", secenekler}}});
+  assert.deepEqual(r.sonuc, cevap);
+  const p = claude.cagrilar[0];
+  assert.deepEqual(p.output_config.format.schema.properties.head.enum, ["hijab", "grayBun"]);
+  assert.deepEqual(p.output_config.format.schema.properties.facialHair.enum, ["yok", "moustache1"]);
+  assert.equal(await hataKodu(kapi({claude: sahteClaude([])})({uid: UID, data: {izin: true, gorev: "karakter_tarifi",
+    girdi: {tarif: "x", secenekler: {...secenekler, head: ["<script>"]}}}})), "invalid-argument");
 });

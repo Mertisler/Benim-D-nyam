@@ -130,6 +130,8 @@ dependencies {
 
     // Gson Bağımlılığı
     implementation(libs.gson)
+    // Karakter sistemi: Open Peeps SVG parçalarını telefonda çizmek için (Apache 2.0).
+    implementation(libs.androidsvg)
 
     implementation("androidx.biometric:biometric:1.1.0")
 

@@ -353,7 +353,20 @@ private fun BenimDunyamContentNavGraph(startDestination: String) {
                         },
                         onNavigateToAnalytics = { personId ->
                             navController.navigate(Screen.PersonAnalytics.createRoute(personId))
+                        },
+                        onNavigateToCharacter = { personId ->
+                            navController.navigate(Screen.PersonCharacter.createRoute(personId))
                         }
+                    )
+                }
+
+                // Kişinin sabit karakteri (Open Peeps)
+                composable(
+                    route = Screen.PersonCharacter.route,
+                    arguments = listOf(navArgument("personId") { type = NavType.StringType })
+                ) {
+                    com.loc.benimdunyam.feature.character.CharacterEditorScreen(
+                        onNavigateBack = { navController.popBackStack() }
                     )
                 }
 

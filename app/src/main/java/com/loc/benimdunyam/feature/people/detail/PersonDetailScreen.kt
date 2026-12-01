@@ -112,6 +112,7 @@ fun PersonDetailScreen(
     viewModel: PersonDetailViewModel = hiltViewModel(),
     onNavigateToPersonDetail: ((String) -> Unit)? = null,
     onNavigateToAnalytics: ((String) -> Unit)? = null,
+    onNavigateToCharacter: ((String) -> Unit)? = null,
     moodViewModel: PersonMoodViewModel = hiltViewModel(),
     relationshipViewModel: PersonRelationshipViewModel = hiltViewModel()
 ) {
@@ -305,6 +306,17 @@ fun PersonDetailScreen(
                                 Text(message, color = MaterialTheme.colorScheme.error,
                                     style = MaterialTheme.typography.bodySmall)
                             }
+                        }
+                    }
+
+                    // Kişinin sabit çizgi karakteri (yoksa oluşturma daveti).
+                    if (onNavigateToCharacter != null) {
+                        item(key = "profile-character-${person.id}") {
+                            com.loc.benimdunyam.feature.character.PersonCharacterCard(
+                                personId = person.id,
+                                personName = person.name,
+                                onEdit = onNavigateToCharacter
+                            )
                         }
                     }
 

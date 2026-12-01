@@ -72,6 +72,10 @@ sealed class Screen(val route: String) {
     }
 
     object Settings : Screen("settings")
+    // Kişi > Karakter: kişinin sabit çizgi karakterini oluştur/düzenle
+    object PersonCharacter : Screen("person_character/{personId}") {
+        fun createRoute(personId: String) = "person_character/${android.net.Uri.encode(personId)}"
+    }
     // Ana sayfa > Hikâyem: anılarının genel görünümü
     object MyStory : Screen("my_story")
     // Hikâyem / Ana sayfa > Anılarına sor (yapay zekâ)

@@ -136,7 +136,7 @@ class AppDatabaseMigrationTest {
         assertEquals("e1", db.string("SELECT episodeId FROM journal_entries WHERE id='j1'"))
         assertEquals("Çocukluk arkadaşı", db.string("SELECT note FROM people WHERE id='p1'"))
         assertEquals("/data/kapak.jpg", db.string("SELECT coverImagePath FROM life_seasons WHERE id='s1'"))
-        assertEquals(10, db.version)
+        assertEquals(11, db.version)
     }
 
     // ------------------------------------------------------------------
@@ -200,9 +200,25 @@ class AppDatabaseMigrationTest {
     }
 
     @Test
-    fun yeniKurulumSurum10OlarakAcilir() {
+    fun surum10dan11eKarakterTablosuEklenirVeKisiSilinceKarakterSilinir() {
+        createDatabaseAt(10)
         val db = openWithRoom()
-        assertEquals(10, db.version)
+        assertUserDataPreserved(db)
+        assertEquals(0, db.count("person_characters"))
+        val personId = db.string("SELECT id FROM people LIMIT 1")!!
+        db.execSQL("INSERT INTO person_characters VALUES ('$personId','{\"head\":\"hijab\"}','başörtülü','manual',5)")
+        assertEquals(1, db.count("person_characters"))
+        db.execSQL("PRAGMA foreign_keys=ON")
+        db.execSQL("DELETE FROM journal_person_mentions WHERE personId='$personId'")
+        db.execSQL("DELETE FROM person_special_memories WHERE personId='$personId'")
+        db.execSQL("DELETE FROM people WHERE id='$personId'")
+        assertEquals(0, db.count("person_characters"))
+    }
+
+    @Test
+    fun yeniKurulumSurum11OlarakAcilir() {
+        val db = openWithRoom()
+        assertEquals(11, db.version)
         assertEquals(0, db.count("journal_entries"))
         assertEquals(0, db.count("trashed_journals"))
     }

@@ -37,9 +37,10 @@ import com.loc.benimdunyam.data.local.entity.TrashedJournalEntity
         LifeSeasonEntity::class,
         LifeEpisodeEntity::class,
         PersonSpecialMemoryEntity::class,
-        TrashedJournalEntity::class
+        TrashedJournalEntity::class,
+        com.loc.benimdunyam.data.local.entity.PersonCharacterEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -56,6 +57,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun peopleNetworkDao(): PeopleNetworkDao
     abstract fun backupRestoreDao(): BackupRestoreDao
     abstract fun trashedJournalDao(): TrashedJournalDao
+    abstract fun personCharacterDao(): com.loc.benimdunyam.data.local.dao.PersonCharacterDao
 
     companion object {
         const val DATABASE_NAME = "benim_dunyam_db"
@@ -188,6 +190,26 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /**
+         * 10 -> 11: kişilerin sabit karakterleri için yeni, boş tablo.
+         * Mevcut kişilere ve anılara dokunulmaz.
+         */
+        val MIGRATION_10_11: Migration = object : Migration(10, 11) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `person_characters` (
+                        `personId` TEXT NOT NULL,
+                        `specJson` TEXT NOT NULL,
+                        `description` TEXT,
+                        `source` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`personId`),
+                        FOREIGN KEY(`personId`) REFERENCES `people`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent()
+                )
+            }
+        }
+
+        /**
          * Ana veritabanını açan HER yer bu listeyi kullanmalı (DI, hesap kopyası,
          * hesap terfisi). Yeni migration yalnızca buraya eklenir.
          */
@@ -196,7 +218,8 @@ abstract class AppDatabase : RoomDatabase() {
             MIGRATION_6_7,
             MIGRATION_7_8,
             MIGRATION_8_9,
-            MIGRATION_9_10
+            MIGRATION_9_10,
+            MIGRATION_10_11
         )
     }
 }

@@ -71,3 +71,7 @@
 
 # Yapay zekâ önbelleği (Gson ile JSON olarak saklanır).
 -keep class com.loc.benimdunyam.data.ai.StoredAiPayload { <fields>; <init>(...); }
+
+# Karakter sistemi: Gson ile saklanan karakter ve varlık dosyası modelleri.
+-keep class com.loc.benimdunyam.data.character.CharacterSpec { <fields>; <init>(...); }
+-keep class com.loc.benimdunyam.data.character.OpenPeepsData { <fields>; <init>(...); }

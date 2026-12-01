@@ -9,7 +9,8 @@ enum class AiTask(val wireName: String) {
     QUESTION_FILTER("soru_filtresi"),
     QUESTION_ANSWER("soru_cevabi"),
     PERIOD_SUMMARY("donem_ozeti"),
-    PERSON_STORY("kisi_hikayesi")
+    PERSON_STORY("kisi_hikayesi"),
+    CHARACTER_FROM_DESCRIPTION("karakter_tarifi")
 }
 
 /** Sunucuya gönderilen anı. [date] yyyy-MM-dd; [moodName] JournalMood adı ya da null. */
