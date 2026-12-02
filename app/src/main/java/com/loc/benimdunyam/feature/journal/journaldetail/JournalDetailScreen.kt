@@ -145,6 +145,11 @@ fun JournalDetailScreen(
                                         JournalDetailMoodBadge(journalId = journal.id)
                                         // Yapay zekâ notları (yalnızca izin açıksa ve analiz varsa).
                                         com.loc.benimdunyam.feature.journal.journaldetail.insight.JournalInsightBadge(journalId = journal.id)
+                                        // Anıdaki kişilerin sabit karakterleri (yalnızca karakteri olanlar).
+                                        com.loc.benimdunyam.feature.character.JournalCharacterFaces(
+                                            people = journal.mentionedPeople,
+                                            onPersonClick = onNavigateToPersonDetail
+                                        )
                                     }
                                 }
                             )

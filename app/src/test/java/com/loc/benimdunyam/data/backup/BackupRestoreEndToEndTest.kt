@@ -222,6 +222,13 @@ class BackupRestoreEndToEndTest {
             )
         )
         dao.insertSpecialMemories(listOf(PersonSpecialMemoryEntity("p1", "j1", "ilk_tanisma", "Unutulmaz", 2_200, 2_200)))
+        // Kişinin sabit karakteri de yedeğe girer.
+        deviceA.db.personCharacterDao().upsert(
+            com.loc.benimdunyam.data.local.entity.PersonCharacterEntity(
+                "p1", "{\"head\":\"longCurly\",\"face\":\"smile\",\"skin\":\"ffdbb4\",\"hair\":\"a55728\",\"clothing\":\"ffcf77\"}",
+                "Uzun kıvırcık kızıl saçlı", "ai", 2_300
+            )
+        )
 
         // j3'ün ruh hali yok; "silinmis" günlüğü artık olmayan yetim bir kayıt.
         deviceA.moods.replaceAllForVerifiedRestore(aMoods + JournalMoodRecord("silinmis", "SAD", 9_000))
@@ -231,6 +238,9 @@ class BackupRestoreEndToEndTest {
     private fun seedDeviceB() = runBlocking {
         val dao = deviceB.db.backupRestoreDao()
         dao.insertPeople(listOf(PersonEntity("eski-kisi", "Eski", null, 1, 1)))
+        deviceB.db.personCharacterDao().upsert(
+            com.loc.benimdunyam.data.local.entity.PersonCharacterEntity("eski-kisi", "{\"head\":\"bun\"}", null, "manual", 1)
+        )
         dao.insertJournals(listOf(JournalEntryEntity("eski-ani", "Eski", "B'deki eski anı", 1, 1, 1)))
         deviceB.moods.replaceAllForVerifiedRestore(bOldMoods)
     }
@@ -305,6 +315,10 @@ class BackupRestoreEndToEndTest {
 
         // Altı tablonun tüm alanları (fotoğraf yolları hariç) aynı.
         assertEquals(original.withoutImagePaths(), restored.withoutImagePaths())
+
+        // Karakter de birebir geldi; B'nin eski karakteri kalmadı.
+        assertEquals(original.characters, restored.characters)
+        assertEquals(listOf("p1"), restored.characters?.map { it.personId })
 
         // B'deki eski kayıtlar tamamen değiştirildi.
         assertTrue(restored.journals.none { it.id == "eski-ani" })

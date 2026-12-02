@@ -32,8 +32,15 @@ data class PersonCharacter(
 @Singleton
 class PersonCharacterRepository @Inject constructor(
     private val dao: PersonCharacterDao,
-    private val writeCoordinator: BackupWriteCoordinator
+    private val writeCoordinator: BackupWriteCoordinator,
+    private val catalogFreshness: com.loc.benimdunyam.data.sync.work.SyncCatalogFreshness,
+    private val auth: com.google.firebase.auth.FirebaseAuth
 ) {
+    /** Karakter değişince şifreli ilişki kataloğu bir sonraki eşitlemede yeniden gönderilir. */
+    private fun markCatalogStale() {
+        auth.currentUser?.uid?.let { uid -> runCatching { catalogFreshness.markStale(uid) } }
+    }
+
     private val gson = Gson()
 
     private fun PersonCharacterEntity.toModel(): PersonCharacter? = runCatching {
@@ -66,10 +73,12 @@ class PersonCharacterRepository @Inject constructor(
                 )
             )
         }
+        markCatalogStale()
     }
 
     suspend fun delete(personId: String) = withContext(Dispatchers.IO) {
         writeCoordinator.withRegularWrite { dao.delete(personId) }
+        markCatalogStale()
     }
 
     companion object {

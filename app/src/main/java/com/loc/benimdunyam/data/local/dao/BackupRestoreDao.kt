@@ -18,6 +18,9 @@ interface BackupRestoreDao {
 
     // Önce bağımlı tablolar temizlenir.
 
+    @Query("DELETE FROM person_characters")
+    suspend fun clearCharacters()
+
     @Query("DELETE FROM person_special_memories")
     suspend fun clearSpecialMemories()
 
@@ -62,6 +65,11 @@ interface BackupRestoreDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertMentions(
         mentions: List<JournalPersonMentionEntity>
+    )
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertCharacters(
+        characters: List<com.loc.benimdunyam.data.local.entity.PersonCharacterEntity>
     )
 
     @Insert(onConflict = OnConflictStrategy.ABORT)

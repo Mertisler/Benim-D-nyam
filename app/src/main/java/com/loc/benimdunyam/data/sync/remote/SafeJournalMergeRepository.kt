@@ -147,9 +147,13 @@ class SafeJournalMergeRepository @Inject constructor(
     private val pendingMoodDao: PendingMoodMergeDao,
     private val moodRepository: JournalMoodRepository,
     private val writeCoordinator: BackupWriteCoordinator,
-    private val trashDao: TrashedJournalDao
+    private val trashDao: TrashedJournalDao,
+    private val characterDao: com.loc.benimdunyam.data.local.dao.PersonCharacterDao
 ) {
     private val mutex = Mutex()
+
+    /** Aynı eşitleme turunda kataloğu ikinci kez indirmemek için son okunan katalog. */
+    private var lastCatalog: Triple<String, Long, SyncDependencyCatalog>? = null
     private val gson = Gson()
 
     private fun requireAccount(uid: String) {
@@ -161,6 +165,35 @@ class SafeJournalMergeRepository @Inject constructor(
 
     suspend fun preview(uid: String, password: CharArray): SafeMergePreview = mutex.withLock {
         withContext(Dispatchers.IO) { prepare(uid, password).summary }
+    }
+
+    /**
+     * Diğer cihazlarda oluşturulan/düzenlenen karakterleri uygular. Kişi bu cihazda yoksa
+     * ya da yerel karakter daha yeniyse dokunulmaz. Aynı turda okunan katalog yeniden
+     * kullanılır; yoksa katalog indirilir. Karakter silme diğer cihazlara taşınmaz.
+     */
+    suspend fun applyRemoteCharacters(uid: String, password: CharArray): Int = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            requireAccount(uid)
+            val cached = lastCatalog?.takeIf { (owner, at, _) ->
+                owner == uid && System.currentTimeMillis() - at < CATALOG_REUSE_MS
+            }?.third
+            val catalog = cached ?: readCatalog(uid, password).first
+            val remote = com.loc.benimdunyam.data.backup.BackupCharacterFilter.restorable(
+                catalog.people.mapTo(HashSet()) { it.id }, catalog.characters
+            )
+            if (remote.isEmpty()) return@withContext 0
+            writeCoordinator.withRegularWrite {
+                database.withTransaction {
+                    requireAccount(uid)
+                    val localPeople = remote.mapNotNull { c -> personDao.getPersonById(c.personId)?.id }.toSet()
+                    val local = remote.mapNotNull { c -> characterDao.get(c.personId) }.associateBy { it.personId }
+                    val apply = com.loc.benimdunyam.data.backup.BackupCharacterFilter.toApplyFromSync(remote, localPeople, local)
+                    apply.forEach { characterDao.upsert(it) }
+                    apply.size
+                }
+            }
+        }
     }
 
     /** Kullanıcının önceki onayla hazırladığı fakat bitmemiş ruh hali kayıtları. */
@@ -380,6 +413,7 @@ class SafeJournalMergeRepository @Inject constructor(
         check(catalog.capturedAtMillis == doc.getLong("capturedAtMillis")) {
             "Katalog zaman bilgisi uyuşmuyor."
         }
+        lastCatalog = Triple(uid, System.currentTimeMillis(), catalog)
         return catalog to "${doc.id}:${doc.getString("sha256")}" // İçeriği değil, özeti saklarız.
     }
 
@@ -837,3 +871,6 @@ class SafeJournalMergeRepository @Inject constructor(
         const val MAX_IMPORT_PER_CONFIRMATION = 5
     }
 }
+
+/** Önizlemede okunan katalog, aynı eşitleme turunda karakterler için yeniden kullanılır. */
+private const val CATALOG_REUSE_MS = 10 * 60 * 1000L

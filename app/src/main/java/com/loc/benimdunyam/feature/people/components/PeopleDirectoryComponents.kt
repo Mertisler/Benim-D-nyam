@@ -39,7 +39,11 @@ import java.util.Locale
 
 /** Büyük tekrar eden kartlar yerine tek bir hafif satır. */
 @Composable
-fun PeoplePersonRow(person: Person, onClick: () -> Unit) {
+fun PeoplePersonRow(
+    person: Person,
+    onClick: () -> Unit,
+    character: com.loc.benimdunyam.data.character.CharacterSpec? = null
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -49,10 +53,17 @@ fun PeoplePersonRow(person: Person, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        PersonDirectoryAvatar(
-            name = person.name,
-            profileImagePath = person.profileImagePath
-        )
+        // Karakteri olan kişide kişinin sabit karakteri, yoksa fotoğraf ya da baş harf.
+        if (character != null) {
+            com.loc.benimdunyam.feature.character.CharacterBadge(
+                spec = character, size = 54.dp, contentDescription = "${person.name} karakteri"
+            )
+        } else {
+            PersonDirectoryAvatar(
+                name = person.name,
+                profileImagePath = person.profileImagePath
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)

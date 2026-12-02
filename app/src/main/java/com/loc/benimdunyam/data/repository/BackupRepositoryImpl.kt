@@ -3,6 +3,7 @@ package com.loc.benimdunyam.data.repository
 
 import androidx.room.withTransaction
 import com.google.gson.Gson
+import com.loc.benimdunyam.data.backup.BackupCharacterFilter
 import com.loc.benimdunyam.data.backup.BackupData
 import com.loc.benimdunyam.data.backup.BackupValidator
 import com.loc.benimdunyam.data.local.AppDatabase
@@ -39,7 +40,9 @@ class BackupRepositoryImpl @Inject constructor(
                     .getAllEpisodeEntities(),
 
                 specialMemories = database.personSpecialMemoryDao()
-                    .getAllSpecialMemoryEntities()
+                    .getAllSpecialMemoryEntities(),
+
+                characters = database.personCharacterDao().getAll()
             )
         }
     }
@@ -79,6 +82,7 @@ class BackupRepositoryImpl @Inject constructor(
         database.withTransaction {
 
             // 1. Önce bağımlı kayıtları temizle.
+            restoreDao.clearCharacters()
             restoreDao.clearSpecialMemories()
             restoreDao.clearMentions()
 
@@ -115,6 +119,12 @@ class BackupRepositoryImpl @Inject constructor(
             // 6. Unutulmaz anılar en son eklenir.
             restoreDao.insertSpecialMemories(
                 backupData.specialMemories
+            )
+
+            // 7. Karakterler (isteğe bağlı). Bozuk ya da sahipsiz karakter yedeğin
+            // tamamını reddettirmez; yalnızca o karakter atlanır.
+            restoreDao.insertCharacters(
+                BackupCharacterFilter.restorable(backupData)
             )
         }
     }

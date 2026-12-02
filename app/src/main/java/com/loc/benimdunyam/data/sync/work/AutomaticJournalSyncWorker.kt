@@ -172,6 +172,16 @@ class AutomaticJournalSyncWorker(
                             ).movedToTrash
                         }
 
+                        // Karakterler isteğe bağlı veridir: hata eşitlemenin geri kalanını durdurmaz.
+                        try {
+                            ensureAllowed(uid, scheduler, permission)
+                            merger.applyRemoteCharacters(uid, secret)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            // Bir sonraki taramada yeniden denenir.
+                        }
+
                         // Tek çalışma sınırı 5 anı. Kalanlar için tarama ertelenmez.
                         allImportableHandled = AutomaticJournalSyncPolicy.scanCompleted(
                             eligibleBefore = preview.eligible,

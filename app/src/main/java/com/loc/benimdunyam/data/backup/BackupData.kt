@@ -13,5 +13,9 @@ data class BackupData(
 
     // Yeni eklenen tablolar
     val episodes: List<LifeEpisodeEntity>,
-    val specialMemories: List<PersonSpecialMemoryEntity>
+    val specialMemories: List<PersonSpecialMemoryEntity>,
+
+    // İsteğe bağlı: kişilerin sabit karakterleri. Eski yedeklerde yoktur (null);
+    // eski uygulama sürümleri bu alanı yok sayar. Bu yüzden yedek sürümü 2 kalır.
+    val characters: List<PersonCharacterEntity>? = null
 )

@@ -25,7 +25,9 @@ data class SyncDependencyCatalog(
     val episodes: List<LifeEpisodeEntity>,
     val moods: List<JournalMoodRecord>,
     val mentions: List<JournalPersonMentionEntity>,
-    val specialMemories: List<PersonSpecialMemoryEntity>
+    val specialMemories: List<PersonSpecialMemoryEntity>,
+    /** İsteğe bağlı (eski kataloglarda yok): kişilerin sabit karakterleri. */
+    val characters: List<com.loc.benimdunyam.data.local.entity.PersonCharacterEntity>? = null
 ) {
     /** Cihaz içi fotoğraf yolunu buluta taşımayız: ikinci cihazda bu yollar geçersizdir. */
     companion object {
@@ -45,7 +47,8 @@ data class SyncDependencyCatalog(
                 episodes = archive.episodes,
                 moods = moods,
                 mentions = archive.mentions,
-                specialMemories = archive.specialMemories
+                specialMemories = archive.specialMemories,
+                characters = com.loc.benimdunyam.data.backup.BackupCharacterFilter.restorable(archive)
             )
         }
     }

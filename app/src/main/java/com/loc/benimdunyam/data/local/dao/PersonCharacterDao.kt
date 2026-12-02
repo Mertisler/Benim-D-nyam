@@ -18,6 +18,9 @@ interface PersonCharacterDao {
     @Query("SELECT * FROM person_characters")
     suspend fun getAll(): List<PersonCharacterEntity>
 
+    @Query("SELECT * FROM person_characters WHERE personId = :personId LIMIT 1")
+    suspend fun get(personId: String): PersonCharacterEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: PersonCharacterEntity)
 

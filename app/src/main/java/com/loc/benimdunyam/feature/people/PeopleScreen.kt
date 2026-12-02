@@ -81,9 +81,11 @@ fun PeopleScreen(
     onNavigateToCreatePerson: () -> Unit,
     onNavigateToPersonDetail: (String) -> Unit,
     onNavigateToPeopleNetwork: () -> Unit,
-    viewModel: PeopleViewModel = hiltViewModel()
+    viewModel: PeopleViewModel = hiltViewModel(),
+    characterViewModel: com.loc.benimdunyam.feature.character.CharacterMapViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val characterMap by characterViewModel.characters.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val snackbarHost = remember { SnackbarHostState() }
@@ -283,7 +285,7 @@ fun PeopleScreen(
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     itemsIndexed(uiState.people, key = { _, person -> person.id }) { index, person ->
-                        PersonItemCard(person = person) {
+                        PersonItemCard(person = person, character = characterMap[person.id]) {
                             onNavigateToPersonDetail(person.id)
                         }
                         if (index < uiState.people.lastIndex) {
@@ -318,6 +320,10 @@ fun PeopleScreen(
 
 /** Eski çağrılar kırılmasın diye aynı Composable imzası korunuyor. */
 @Composable
-fun PersonItemCard(person: Person, onClick: () -> Unit) {
-    PeoplePersonRow(person = person, onClick = onClick)
+fun PersonItemCard(
+    person: Person,
+    character: com.loc.benimdunyam.data.character.CharacterSpec? = null,
+    onClick: () -> Unit
+) {
+    PeoplePersonRow(person = person, onClick = onClick, character = character)
 }
